@@ -1,0 +1,8 @@
+package org.intellij.sdk.language
+
+import com.intellij.openapi.util.IconLoader
+import javax.swing.Icon
+
+object SimpleIcons {
+    val FILE: Icon = IconLoader.getIcon("/icons/jar-gray.png", SimpleIcons::class.java)
+}

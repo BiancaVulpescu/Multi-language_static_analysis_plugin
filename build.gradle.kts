@@ -50,6 +50,9 @@ dependencies {
         testFramework(TestFrameworkType.Platform)
     }
 }
+tasks.instrumentCode {
+    enabled = false
+}
 
 // Configure IntelliJ Platform Gradle Plugin - read more: https://plugins.jetbrains.com/docs/intellij/tools-intellij-platform-gradle-plugin-extension.html
 intellijPlatform {
@@ -135,7 +138,6 @@ tasks {
         dependsOn(patchChangelog)
     }
 }
-
 intellijPlatformTesting {
     runIde {
         register("runIdeForUiTests") {
@@ -154,5 +156,10 @@ intellijPlatformTesting {
                 robotServerPlugin()
             }
         }
+    }
+}
+sourceSets {
+    named("main") {
+        java.srcDir("src/main/gen")
     }
 }

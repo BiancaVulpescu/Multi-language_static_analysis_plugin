@@ -9,6 +9,12 @@
     <resource-bundle>messages.MyBundle</resource-bundle>
 
     <extensions defaultExtensionNs="com.intellij">
+        <lang.parserDefinition language="Simple" implementationClass="org.intellij.sdk.language.SimpleParserDefinition"/>
+        <fileType
+                name="Simple File"
+                language="Simple"
+                implementationClass="org.intellij.sdk.language.SimpleFileType"
+                extensions="simple"/>
         <toolWindow factoryClass="com.github.biancavulpescu.multilanguagestaticanalysisplugin.toolWindow.MyToolWindowFactory" id="MyToolWindow"/>
         <postStartupActivity implementation="com.github.biancavulpescu.multilanguagestaticanalysisplugin.startup.MyProjectActivity" />
     </extensions>
