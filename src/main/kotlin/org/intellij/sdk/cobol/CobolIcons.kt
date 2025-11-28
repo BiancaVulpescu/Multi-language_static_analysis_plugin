@@ -1,8 +1,9 @@
 package org.intellij.sdk.cobol
 
-import com.intellij.openapi.util.IconLoader
+import com.intellij.icons.AllIcons
 import javax.swing.Icon
 
+
 object CobolIcons {
-    val FILE: Icon = IconLoader.getIcon("/icons/cobol.png", CobolIcons::class.java)
+    val FILE: Icon = AllIcons.Survey.Satisfied
 }
