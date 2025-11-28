@@ -10,6 +10,9 @@
 
     <extensions defaultExtensionNs="com.intellij">
         <lang.parserDefinition language="Simple" implementationClass="org.intellij.sdk.language.SimpleParserDefinition"/>
+        <lang.syntaxHighlighterFactory language="Simple"
+                                       implementationClass="org.intellij.sdk.language.SimpleSyntaxHighlighterFactory"/>
+        <colorSettingsPage implementation="org.intellij.sdk.language.SimpleColorSettingsPage"/>
         <fileType
                 name="Simple File"
                 language="Simple"
