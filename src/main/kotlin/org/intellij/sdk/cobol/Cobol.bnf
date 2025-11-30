@@ -1,0 +1,32 @@
+{
+  parserClass="org.intellij.sdk.language.parser.CobolParser"
+
+  extends="com.intellij.extapi.psi.ASTWrapperPsiElement"
+
+  psiClassPrefix="Cobol"
+  psiImplClassSuffix="Impl"
+  psiPackage="org.intellij.sdk.language.psi"
+  psiImplPackage="org.intellij.sdk.language.psi.impl"
+
+  elementTypeHolderClass="org.intellij.sdk.language.psi.CobolTypes"
+  elementTypeClass="org.intellij.sdk.language.psi.CobolElementType"
+  tokenTypeClass="org.intellij.sdk.language.psi.CobolTokenType"
+}
+
+simpleFile ::= line_*
+
+private line_ ::= LINE_NUMBER?statement
+
+statement::= IDENTIFICATOR_DIVISION | PROGRAM_ID | DATA_DIVISION | WORKING_STORAGE_SECTION
+            | DATA_ITEM | PROCEDURE_DIVISION | STOP_RUN | CRLF | PARAGRAPH | PERFORM_STATEMENT | DISPLAY
+IDENTIFICATOR_DIVISION ::="IDENTIFICATOR" "DIVISION" "."
+PROGRAM_ID::="PROGRAM-ID" "."? IDENTIFIER "."
+DATA_DIVISION::="DATA" "DIVISION" "."
+WORKING_STORAGE_SECTION::= "WORKING-STORAGE" "SECTION" "."
+DATA_ITEM::=LEVEL_NUMBER LEVEL_NUMBER? INDENTIFIER
+PROCEDURE_DIVISION
+STOP_RUN
+CRLF
+PARAGRAPH
+PERFORM_STATEMENT
+DISPLAY
