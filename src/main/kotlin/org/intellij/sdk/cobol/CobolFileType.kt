@@ -12,5 +12,5 @@ class CobolFileType : LanguageFileType(CobolLanguage){
     override fun getDefaultExtension(): String="cobol"
     override fun getIcon(): Icon= CobolIcons.FILE
 
-    companion object {val INSTANCE= CobolFileType}
+    companion object {val INSTANCE= CobolFileType()}
 }

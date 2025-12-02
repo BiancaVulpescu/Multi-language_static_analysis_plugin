@@ -9,15 +9,23 @@
     <resource-bundle>messages.MyBundle</resource-bundle>
 
     <extensions defaultExtensionNs="com.intellij">
-        <lang.parserDefinition language="Simple" implementationClass="org.intellij.sdk.language.SimpleParserDefinition"/>
-        <lang.syntaxHighlighterFactory language="Simple"
-                                       implementationClass="org.intellij.sdk.language.SimpleSyntaxHighlighterFactory"/>
-        <colorSettingsPage implementation="org.intellij.sdk.language.SimpleColorSettingsPage"/>
+
+        <lang.parserDefinition
+                language="Simple"
+                implementationClass="org.intellij.sdk.language.SimpleParserDefinition"/>
+        <lang.syntaxHighlighterFactory
+                language="Simple"
+                implementationClass="org.intellij.sdk.language.SimpleSyntaxHighlighterFactory"/>
+        <colorSettingsPage
+                implementation="org.intellij.sdk.language.SimpleColorSettingsPage"/>
         <fileType
                 name="Simple File"
                 language="Simple"
                 implementationClass="org.intellij.sdk.language.SimpleFileType"
                 extensions="simple"/>
+        <lang.parserDefinition
+                language="Cobol"
+                implementationClass="org.intellij.sdk.cobol.CobolParserDefinition"/>
         <fileType
                 name="Cobol File"
                 language="Cobol"
