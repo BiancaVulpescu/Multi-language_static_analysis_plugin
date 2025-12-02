@@ -1,5 +1,5 @@
 package org.intellij.sdk.cobol.psi
-
+import com.intellij.psi.TokenType
 import com.intellij.psi.tree.TokenSet
 
 object CobolTokenSets {
@@ -34,6 +34,6 @@ object CobolTokenSets {
     )
 
     val WHITE_SPACE: TokenSet = TokenSet.create(
-        CobolTypes.CRLF
+        TokenType.WHITE_SPACE
     )
 }

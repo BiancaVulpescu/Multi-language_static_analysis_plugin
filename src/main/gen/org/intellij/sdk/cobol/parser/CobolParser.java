@@ -198,22 +198,55 @@ public class CobolParser implements PsiParser, LightPsiParser {
   }
 
   /* ********************************************************** */
-  // LINE_NUMBER? statement
+  // (LINE_NUMBER statement | statement) (CRLF | <<eof>>)?
   static boolean line_(PsiBuilder b, int l) {
     if (!recursion_guard_(b, l, "line_")) return false;
     boolean r;
     Marker m = enter_section_(b);
     r = line__0(b, l + 1);
+    r = r && line__1(b, l + 1);
+    exit_section_(b, m, null, r);
+    return r;
+  }
+
+  // LINE_NUMBER statement | statement
+  private static boolean line__0(PsiBuilder b, int l) {
+    if (!recursion_guard_(b, l, "line__0")) return false;
+    boolean r;
+    Marker m = enter_section_(b);
+    r = line__0_0(b, l + 1);
+    if (!r) r = statement(b, l + 1);
+    exit_section_(b, m, null, r);
+    return r;
+  }
+
+  // LINE_NUMBER statement
+  private static boolean line__0_0(PsiBuilder b, int l) {
+    if (!recursion_guard_(b, l, "line__0_0")) return false;
+    boolean r;
+    Marker m = enter_section_(b);
+    r = consumeToken(b, LINE_NUMBER);
     r = r && statement(b, l + 1);
     exit_section_(b, m, null, r);
     return r;
   }
 
-  // LINE_NUMBER?
-  private static boolean line__0(PsiBuilder b, int l) {
-    if (!recursion_guard_(b, l, "line__0")) return false;
-    consumeToken(b, LINE_NUMBER);
+  // (CRLF | <<eof>>)?
+  private static boolean line__1(PsiBuilder b, int l) {
+    if (!recursion_guard_(b, l, "line__1")) return false;
+    line__1_0(b, l + 1);
     return true;
+  }
+
+  // CRLF | <<eof>>
+  private static boolean line__1_0(PsiBuilder b, int l) {
+    if (!recursion_guard_(b, l, "line__1_0")) return false;
+    boolean r;
+    Marker m = enter_section_(b);
+    r = consumeToken(b, CRLF);
+    if (!r) r = eof(b, l + 1);
+    exit_section_(b, m, null, r);
+    return r;
   }
 
   /* ********************************************************** */
@@ -224,7 +257,6 @@ public class CobolParser implements PsiParser, LightPsiParser {
   //     | DATA_ITEM
   //     | PROCEDURE_DIVISION
   //     | STOP_RUN
-  //     | CRLF
   //     | PARAGRAPH
   //     | PERFORM_STATEMENT
   //     | DISPLAY
@@ -239,7 +271,6 @@ public class CobolParser implements PsiParser, LightPsiParser {
     if (!r) r = DATA_ITEM(b, l + 1);
     if (!r) r = PROCEDURE_DIVISION(b, l + 1);
     if (!r) r = STOP_RUN(b, l + 1);
-    if (!r) r = consumeToken(b, CRLF);
     if (!r) r = PARAGRAPH(b, l + 1);
     if (!r) r = PERFORM_STATEMENT(b, l + 1);
     if (!r) r = DISPLAY(b, l + 1);

@@ -15,6 +15,7 @@ import com.intellij.psi.TokenType;
 %eof{  return;
 %eof}
 %state AFTER_LINENUMBER
+%state AFTER_PIC
 
 
 CRLF = \r|\n|\r\n
@@ -26,15 +27,22 @@ LEVEL_NUMBER = ([0]?[1-9]|[1-4][0-9]|66|77|88)
 IDENTIFIER = [A-Za-z][A-Za-z0-9\-]*
 SINGLE_QUOTE = '\''
 STRING = {SINGLE_QUOTE}([^\'\n\r]|{SINGLE_QUOTE}{SINGLE_QUOTE})*{SINGLE_QUOTE}
-PICTURE_CHAR = [ABEGPSVXZabegpsvxz90\+\-\*\$]|CR|DB
+//PICTURE_CHAR = [ABEGPSVXZabegpsvxz90\+\-\*\$]|CR|DB
+PIC_DIGIT = [90]
+PIC_LETTER = [ABEGPSVXZabegpsvxz]
+PIC_SYMBOL = [\+\-\*\$]
+PIC_SPECIAL = CR|DB
+PICTURE_CHAR = {PIC_DIGIT}|{PIC_LETTER}|{PIC_SYMBOL}|{PIC_SPECIAL}
 REPEAT = "\("{NUMBER}"\)"
 PUNCT = [\/,.;]
-PICTURE_STRING = ({PICTURE_CHAR}+{REPEAT}?)+({PUNCT}({PICTURE_CHAR}+{REPEAT}?)+)*
+// Picture string must have either: repetition "(n)", punctuation, or 2+ chars
+PICTURE_STRING = ({PIC_LETTER}|{PIC_SYMBOL}|{PIC_SPECIAL}){PICTURE_CHAR}*({REPEAT})?({PUNCT}{PICTURE_CHAR}+({REPEAT})?)* | {PIC_DIGIT}+{REPEAT}({PICTURE_CHAR}*({REPEAT})?)*({PUNCT}{PICTURE_CHAR}+({REPEAT})?)* | {PIC_DIGIT}{PIC_DIGIT}+({REPEAT})?({PUNCT}{PICTURE_CHAR}+({REPEAT})?)*
+//PICTURE_STRING = ({PICTURE_CHAR}+{REPEAT}?)+({PUNCT}({PICTURE_CHAR}+{REPEAT}?)+)*
 
 NUMERIC_LITERAL = [\+\-]?([0-9]*\.[0-9]+|[0-9]+)
 %%
 
-^({LINE_NUMBER}) {
+^{LINE_NUMBER} {
     yybegin(AFTER_LINENUMBER);
     return CobolTypes.LINE_NUMBER;
 }
@@ -43,14 +51,19 @@ NUMERIC_LITERAL = [\+\-]?([0-9]*\.[0-9]+|[0-9]+)
     return TokenType.WHITE_SPACE;
 }
 
-<AFTER_LINENUMBER>({LEVEL_NUMBER}) {
+<AFTER_LINENUMBER>{LEVEL_NUMBER} {
     yybegin(YYINITIAL);
     return CobolTypes.LEVEL_NUMBER;
 }
 
-<AFTER_LINENUMBER>. {
+<AFTER_LINENUMBER>{CRLF} {
     yybegin(YYINITIAL);
-    return TokenType.BAD_CHARACTER;
+    return CobolTypes.CRLF;
+}
+
+<AFTER_LINENUMBER>. {
+    yypushback(1);
+    yybegin(YYINITIAL);
 }
 
 {CRLF}                              { return CobolTypes.CRLF; }
@@ -62,7 +75,7 @@ NUMERIC_LITERAL = [\+\-]?([0-9]*\.[0-9]+|[0-9]+)
 [Dd][Aa][Tt][Aa]                    { return CobolTypes.DATA; }
 [Ww][Oo][Rr][Kk][Ii][Nn][Gg]"-"[Ss][Tt][Oo][Rr][Aa][Gg][Ee] { return CobolTypes.WORKING_STORAGE; }
 [Ss][Ee][Cc][Tt][Ii][Oo][Nn]       { return CobolTypes.SECTION; }
-[Pp][Ii][Cc]                        { return CobolTypes.PIC; }
+[Pp][Ii][Cc]                        { yybegin(AFTER_PIC);  return CobolTypes.PIC; }
 [Vv][Aa][Ll][Uu][Ee]                { return CobolTypes.VALUE; }
 [Pp][Rr][Oo][Cc][Ee][Dd][Uu][Rr][Ee] { return CobolTypes.PROCEDURE; }
 [Pp][Ee][Rr][Ff][Oo][Rr][Mm]       { return CobolTypes.PERFORM; }
@@ -79,7 +92,9 @@ NUMERIC_LITERAL = [\+\-]?([0-9]*\.[0-9]+|[0-9]+)
 
 {STRING}                            { return CobolTypes.STRING; }
 
-{PICTURE_STRING}                    { return CobolTypes.PICTURE_STRING; }
+// Picture string only matches in AFTER_PIC state because i got this error CobolTokenType.NUMBER expected, got '0':5
+<AFTER_PIC>{WHITE_SPACE}+           { return TokenType.WHITE_SPACE; }
+<AFTER_PIC>{PICTURE_STRING}         { yybegin(YYINITIAL); return CobolTypes.PICTURE_STRING; }
 
 {NUMERIC_LITERAL}                   { return CobolTypes.NUMBER; }
 {IDENTIFIER}                        { return CobolTypes.IDENTIFIER; }

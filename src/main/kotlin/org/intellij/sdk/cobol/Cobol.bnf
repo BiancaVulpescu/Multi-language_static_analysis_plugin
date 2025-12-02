@@ -12,10 +12,9 @@
   tokenTypeClass="org.intellij.sdk.cobol.CobolTokenType"
 }
 
-cobolFile ::= line_*
+cobolFile ::= (line_ CRLF?)*
 
 private line_ ::= LINE_NUMBER? statement
-
 statement ::=
       IDENTIFICATION_DIVISION
     | PROGRAM_ID_STATEMENT
@@ -24,7 +23,6 @@ statement ::=
     | DATA_ITEM
     | PROCEDURE_DIVISION
     | STOP_RUN
-    | CRLF
     | PARAGRAPH
     | PERFORM_STATEMENT
     | DISPLAY

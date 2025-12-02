@@ -16,7 +16,7 @@ import org.intellij.sdk.cobol.parser.CobolParser
 
 class CobolParserDefinition : ParserDefinition {
     companion object {
-        val FILE =  com.intellij.psi.tree.IFileElementType(CobolLanguage)
+        val FILE = IFileElementType(CobolLanguage)
     }
 
     override fun createLexer(project: Project): Lexer = CobolLexerAdapter()
