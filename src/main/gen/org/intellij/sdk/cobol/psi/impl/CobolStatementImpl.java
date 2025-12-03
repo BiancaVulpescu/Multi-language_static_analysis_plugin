@@ -41,8 +41,8 @@ public class CobolStatementImpl extends ASTWrapperPsiElement implements CobolSta
 
   @Override
   @Nullable
-  public CobolDisplay getDisplay() {
-    return findChildByClass(CobolDisplay.class);
+  public CobolDisplayStatement getDisplayStatement() {
+    return findChildByClass(CobolDisplayStatement.class);
   }
 
   @Override

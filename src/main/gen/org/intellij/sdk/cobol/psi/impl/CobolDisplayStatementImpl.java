@@ -11,26 +11,20 @@ import static org.intellij.sdk.cobol.psi.CobolTypes.*;
 import com.intellij.extapi.psi.ASTWrapperPsiElement;
 import org.intellij.sdk.cobol.psi.*;
 
-public class CobolDisplayImpl extends ASTWrapperPsiElement implements CobolDisplay {
+public class CobolDisplayStatementImpl extends ASTWrapperPsiElement implements CobolDisplayStatement {
 
-  public CobolDisplayImpl(@NotNull ASTNode node) {
+  public CobolDisplayStatementImpl(@NotNull ASTNode node) {
     super(node);
   }
 
   public void accept(@NotNull CobolVisitor visitor) {
-    visitor.visitDisplay(this);
+    visitor.visitDisplayStatement(this);
   }
 
   @Override
   public void accept(@NotNull PsiElementVisitor visitor) {
     if (visitor instanceof CobolVisitor) accept((CobolVisitor)visitor);
     else super.accept(visitor);
-  }
-
-  @Override
-  @NotNull
-  public CobolDisplay getDisplay() {
-    return findNotNullChildByClass(CobolDisplay.class);
   }
 
 }

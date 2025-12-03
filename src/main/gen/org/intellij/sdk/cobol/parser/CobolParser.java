@@ -69,21 +69,21 @@ public class CobolParser implements PsiParser, LightPsiParser {
 
   /* ********************************************************** */
   // DISPLAY STRING IDENTIFIER? DOT
-  public static boolean DISPLAY(PsiBuilder b, int l) {
-    if (!recursion_guard_(b, l, "DISPLAY")) return false;
+  public static boolean DISPLAY_STATEMENT(PsiBuilder b, int l) {
+    if (!recursion_guard_(b, l, "DISPLAY_STATEMENT")) return false;
+    if (!nextTokenIs(b, DISPLAY)) return false;
     boolean r;
-    Marker m = enter_section_(b, l, _NONE_, DISPLAY, "<display>");
-    r = DISPLAY(b, l + 1);
-    r = r && consumeToken(b, STRING);
-    r = r && DISPLAY_2(b, l + 1);
+    Marker m = enter_section_(b);
+    r = consumeTokens(b, 0, DISPLAY, STRING);
+    r = r && DISPLAY_STATEMENT_2(b, l + 1);
     r = r && consumeToken(b, DOT);
-    exit_section_(b, l, m, r, false, null);
+    exit_section_(b, m, DISPLAY_STATEMENT, r);
     return r;
   }
 
   // IDENTIFIER?
-  private static boolean DISPLAY_2(PsiBuilder b, int l) {
-    if (!recursion_guard_(b, l, "DISPLAY_2")) return false;
+  private static boolean DISPLAY_STATEMENT_2(PsiBuilder b, int l) {
+    if (!recursion_guard_(b, l, "DISPLAY_STATEMENT_2")) return false;
     consumeToken(b, IDENTIFIER);
     return true;
   }
@@ -113,7 +113,7 @@ public class CobolParser implements PsiParser, LightPsiParser {
   }
 
   /* ********************************************************** */
-  // PERFORM IDENTIFIER VARYING IDENTIFIER FROM NUMBER BY NUMBER UNTIL condition
+  // PERFORM IDENTIFIER VARYING IDENTIFIER FROM NUMBER BY NUMBER UNTIL condition DOT
   public static boolean PERFORM_STATEMENT(PsiBuilder b, int l) {
     if (!recursion_guard_(b, l, "PERFORM_STATEMENT")) return false;
     if (!nextTokenIs(b, PERFORM)) return false;
@@ -121,6 +121,7 @@ public class CobolParser implements PsiParser, LightPsiParser {
     Marker m = enter_section_(b);
     r = consumeTokens(b, 0, PERFORM, IDENTIFIER, VARYING, IDENTIFIER, FROM, NUMBER, BY, NUMBER, UNTIL);
     r = r && condition(b, l + 1);
+    r = r && consumeToken(b, DOT);
     exit_section_(b, m, PERFORM_STATEMENT, r);
     return r;
   }
@@ -174,14 +175,32 @@ public class CobolParser implements PsiParser, LightPsiParser {
   }
 
   /* ********************************************************** */
-  // line_*
+  // (line_ CRLF?)*
   static boolean cobolFile(PsiBuilder b, int l) {
     if (!recursion_guard_(b, l, "cobolFile")) return false;
     while (true) {
       int c = current_position_(b);
-      if (!line_(b, l + 1)) break;
+      if (!cobolFile_0(b, l + 1)) break;
       if (!empty_element_parsed_guard_(b, "cobolFile", c)) break;
     }
+    return true;
+  }
+
+  // line_ CRLF?
+  private static boolean cobolFile_0(PsiBuilder b, int l) {
+    if (!recursion_guard_(b, l, "cobolFile_0")) return false;
+    boolean r;
+    Marker m = enter_section_(b);
+    r = line_(b, l + 1);
+    r = r && cobolFile_0_1(b, l + 1);
+    exit_section_(b, m, null, r);
+    return r;
+  }
+
+  // CRLF?
+  private static boolean cobolFile_0_1(PsiBuilder b, int l) {
+    if (!recursion_guard_(b, l, "cobolFile_0_1")) return false;
+    consumeToken(b, CRLF);
     return true;
   }
 
@@ -198,55 +217,22 @@ public class CobolParser implements PsiParser, LightPsiParser {
   }
 
   /* ********************************************************** */
-  // (LINE_NUMBER statement | statement) (CRLF | <<eof>>)?
+  // LINE_NUMBER? statement
   static boolean line_(PsiBuilder b, int l) {
     if (!recursion_guard_(b, l, "line_")) return false;
     boolean r;
     Marker m = enter_section_(b);
     r = line__0(b, l + 1);
-    r = r && line__1(b, l + 1);
-    exit_section_(b, m, null, r);
-    return r;
-  }
-
-  // LINE_NUMBER statement | statement
-  private static boolean line__0(PsiBuilder b, int l) {
-    if (!recursion_guard_(b, l, "line__0")) return false;
-    boolean r;
-    Marker m = enter_section_(b);
-    r = line__0_0(b, l + 1);
-    if (!r) r = statement(b, l + 1);
-    exit_section_(b, m, null, r);
-    return r;
-  }
-
-  // LINE_NUMBER statement
-  private static boolean line__0_0(PsiBuilder b, int l) {
-    if (!recursion_guard_(b, l, "line__0_0")) return false;
-    boolean r;
-    Marker m = enter_section_(b);
-    r = consumeToken(b, LINE_NUMBER);
     r = r && statement(b, l + 1);
     exit_section_(b, m, null, r);
     return r;
   }
 
-  // (CRLF | <<eof>>)?
-  private static boolean line__1(PsiBuilder b, int l) {
-    if (!recursion_guard_(b, l, "line__1")) return false;
-    line__1_0(b, l + 1);
+  // LINE_NUMBER?
+  private static boolean line__0(PsiBuilder b, int l) {
+    if (!recursion_guard_(b, l, "line__0")) return false;
+    consumeToken(b, LINE_NUMBER);
     return true;
-  }
-
-  // CRLF | <<eof>>
-  private static boolean line__1_0(PsiBuilder b, int l) {
-    if (!recursion_guard_(b, l, "line__1_0")) return false;
-    boolean r;
-    Marker m = enter_section_(b);
-    r = consumeToken(b, CRLF);
-    if (!r) r = eof(b, l + 1);
-    exit_section_(b, m, null, r);
-    return r;
   }
 
   /* ********************************************************** */
@@ -259,7 +245,7 @@ public class CobolParser implements PsiParser, LightPsiParser {
   //     | STOP_RUN
   //     | PARAGRAPH
   //     | PERFORM_STATEMENT
-  //     | DISPLAY
+  //     | DISPLAY_STATEMENT
   public static boolean statement(PsiBuilder b, int l) {
     if (!recursion_guard_(b, l, "statement")) return false;
     boolean r;
@@ -273,7 +259,7 @@ public class CobolParser implements PsiParser, LightPsiParser {
     if (!r) r = STOP_RUN(b, l + 1);
     if (!r) r = PARAGRAPH(b, l + 1);
     if (!r) r = PERFORM_STATEMENT(b, l + 1);
-    if (!r) r = DISPLAY(b, l + 1);
+    if (!r) r = DISPLAY_STATEMENT(b, l + 1);
     exit_section_(b, l, m, r, false, null);
     return r;
   }

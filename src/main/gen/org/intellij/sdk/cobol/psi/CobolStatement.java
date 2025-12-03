@@ -14,7 +14,7 @@ public interface CobolStatement extends PsiElement {
   CobolDataItem getDataItem();
 
   @Nullable
-  CobolDisplay getDisplay();
+  CobolDisplayStatement getDisplayStatement();
 
   @Nullable
   CobolIdentificationDivision getIdentificationDivision();

@@ -15,7 +15,7 @@ public class CobolVisitor extends PsiElementVisitor {
     visitPsiElement(o);
   }
 
-  public void visitDisplay(@NotNull CobolDisplay o) {
+  public void visitDisplayStatement(@NotNull CobolDisplayStatement o) {
     visitPsiElement(o);
   }
 

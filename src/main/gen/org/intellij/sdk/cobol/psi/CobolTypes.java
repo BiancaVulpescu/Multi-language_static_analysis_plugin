@@ -11,7 +11,7 @@ public interface CobolTypes {
   IElementType CONDITION = new CobolElementType("CONDITION");
   IElementType DATA_DIVISION = new CobolElementType("DATA_DIVISION");
   IElementType DATA_ITEM = new CobolElementType("DATA_ITEM");
-  IElementType DISPLAY = new CobolElementType("DISPLAY");
+  IElementType DISPLAY_STATEMENT = new CobolElementType("DISPLAY_STATEMENT");
   IElementType IDENTIFICATION_DIVISION = new CobolElementType("IDENTIFICATION_DIVISION");
   IElementType PARAGRAPH = new CobolElementType("PARAGRAPH");
   IElementType PERFORM_STATEMENT = new CobolElementType("PERFORM_STATEMENT");
@@ -24,6 +24,7 @@ public interface CobolTypes {
   IElementType BY = new CobolTokenType("BY");
   IElementType CRLF = new CobolTokenType("CRLF");
   IElementType DATA = new CobolTokenType("DATA");
+  IElementType DISPLAY = new CobolTokenType("DISPLAY");
   IElementType DIVISION = new CobolTokenType("DIVISION");
   IElementType DOT = new CobolTokenType("DOT");
   IElementType EQ = new CobolTokenType("EQ");
@@ -59,8 +60,8 @@ public interface CobolTypes {
       else if (type == DATA_ITEM) {
         return new CobolDataItemImpl(node);
       }
-      else if (type == DISPLAY) {
-        return new CobolDisplayImpl(node);
+      else if (type == DISPLAY_STATEMENT) {
+        return new CobolDisplayStatementImpl(node);
       }
       else if (type == IDENTIFICATION_DIVISION) {
         return new CobolIdentificationDivisionImpl(node);

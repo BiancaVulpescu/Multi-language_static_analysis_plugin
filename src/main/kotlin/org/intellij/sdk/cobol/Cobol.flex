@@ -27,8 +27,7 @@ LINE_NUMBER = {DIGIT}{DIGIT}
 LEVEL_NUMBER = ("01"|"02"|"03"|"04"|"05"|"06"|"07"|"08"|"09"|[1-4][0-9]|66|77|88)
 IDENTIFIER = [A-Za-z][A-Za-z0-9\-]*
 SINGLE_QUOTE = '\''
-STRING = {SINGLE_QUOTE}([^\'\n\r]|{SINGLE_QUOTE}{SINGLE_QUOTE})*{SINGLE_QUOTE}
-//PICTURE_CHAR = [ABEGPSVXZabegpsvxz90\+\-\*\$]|CR|DB
+STRING = \'([^'\r\n]|\'\')*\'
 PIC_DIGIT = [90]
 PIC_LETTER = [ABEGPSVXZabegpsvxz]
 PIC_SYMBOL = [\+\-\*\$]
@@ -36,12 +35,12 @@ PIC_SPECIAL = CR|DB
 PICTURE_CHAR = {PIC_DIGIT}|{PIC_LETTER}|{PIC_SYMBOL}|{PIC_SPECIAL}
 REPEAT = "\("{NUMBER}"\)"
 PUNCT = [\/,.;]
-// Picture string: must have NON-DIGIT char, or repetition, or 2+ chars
+// Picture string: must have non-digit char, or repetition, or 2+ chars
 PICTURE_STRING = ({PIC_LETTER}|{PIC_SYMBOL}|{PIC_SPECIAL}){PICTURE_CHAR}*({REPEAT})?({PUNCT}{PICTURE_CHAR}+({REPEAT})?)* | {PIC_DIGIT}+{REPEAT}({PICTURE_CHAR}*({REPEAT})?)*({PUNCT}{PICTURE_CHAR}+({REPEAT})?)* | {PIC_DIGIT}{PIC_DIGIT}+({REPEAT})?({PUNCT}{PICTURE_CHAR}+({REPEAT})?)*
 
 NUMERIC_LITERAL = [\+\-]?([0-9]*\.[0-9]+|[0-9]+)
 %%
-
+//only at start of line
 ^{LINE_NUMBER} {
     yybegin(AFTER_LINENUMBER);
     return CobolTypes.LINE_NUMBER;
@@ -60,7 +59,7 @@ NUMERIC_LITERAL = [\+\-]?([0-9]*\.[0-9]+|[0-9]+)
     yybegin(YYINITIAL);
     return CobolTypes.CRLF;
 }
-
+//if not a lever number after line number return to normal state
 <AFTER_LINENUMBER>. {
     yypushback(1);
     yybegin(YYINITIAL);
@@ -95,7 +94,7 @@ NUMERIC_LITERAL = [\+\-]?([0-9]*\.[0-9]+|[0-9]+)
 // Picture string only matches in AFTER_PIC state because i got this error CobolTokenType.NUMBER expected, got '0':5
 <AFTER_PIC>{WHITE_SPACE}+           { return TokenType.WHITE_SPACE; }
 <AFTER_PIC>{PICTURE_STRING}         { yybegin(YYINITIAL); return CobolTypes.PICTURE_STRING; }
-
+<AFTER_PIC>.                        { yypushback(1); yybegin(YYINITIAL); }
 {NUMERIC_LITERAL}                   { return CobolTypes.NUMBER; }
 {IDENTIFIER}                        { return CobolTypes.IDENTIFIER; }
 
