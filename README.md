@@ -1,52 +1,54 @@
-# Multi-language_static_analysis_plugin
+# Multi-language Static Analysis Plugin
 
-![Build](https://github.com/BiancaVulpescu/Multi-language_static_analysis_plugin/workflows/Build/badge.svg)
-[![Version](https://img.shields.io/jetbrains/plugin/v/MARKETPLACE_ID.svg)](https://plugins.jetbrains.com/plugin/MARKETPLACE_ID)
-[![Downloads](https://img.shields.io/jetbrains/plugin/d/MARKETPLACE_ID.svg)](https://plugins.jetbrains.com/plugin/MARKETPLACE_ID)
+A minimal IntelliJ IDEA plugin with custom COBOL language support
 
-## Template ToDo list
-- [x] Create a new [IntelliJ Platform Plugin Template][template] project.
-- [ ] Get familiar with the [template documentation][template].
-- [ ] Adjust the [pluginGroup](./gradle.properties) and [pluginName](./gradle.properties), as well as the [id](./src/main/resources/META-INF/plugin.xml) and [sources package](./src/main/kotlin).
-- [ ] Adjust the plugin description in `README` (see [Tips][docs:plugin-description])
-- [ ] Review the [Legal Agreements](https://plugins.jetbrains.com/docs/marketplace/legal-agreements.html?from=IJPluginTemplate).
-- [ ] [Publish a plugin manually](https://plugins.jetbrains.com/docs/intellij/publishing-plugin.html?from=IJPluginTemplate) for the first time.
-- [ ] Set the `MARKETPLACE_ID` in the above README badges. You can obtain it once the plugin is published to JetBrains Marketplace.
-- [ ] Set the [Plugin Signing](https://plugins.jetbrains.com/docs/intellij/plugin-signing.html?from=IJPluginTemplate) related [secrets](https://github.com/JetBrains/intellij-platform-plugin-template#environment-variables).
-- [ ] Set the [Deployment Token](https://plugins.jetbrains.com/docs/marketplace/plugin-upload.html?from=IJPluginTemplate).
-- [ ] Click the <kbd>Watch</kbd> button on the top of the [IntelliJ Platform Plugin Template][template] to be notified about releases containing new features and fixes.
-- [ ] Configure the [CODECOV_TOKEN](https://docs.codecov.com/docs/quick-start) secret for automated test coverage reports on PRs
+## Overview
 
-<!-- Plugin description -->
-This Fancy IntelliJ Platform Plugin is going to be your implementation of the brilliant ideas that you have.
+This project is an IntelliJ IDEA plugin that adds basic support for a small subset of the COBOL language. The plugin follows the steps from the first five chapters of the IntelliJ Custom Language Tutorial and applies them to a simple COBOL grammar.
 
-This specific section is a source for the [plugin.xml](/src/main/resources/META-INF/plugin.xml) file which will be extracted by the [Gradle](/build.gradle.kts) during the build process.
+The goal of the plugin is to show how to:
+-Define a custom language
+-Register a file type
+-Create a lexer
+-Create a parser
+-Build PSI elements
+-Add basic syntax highlighting
+-The project also includes a minimal COBOL example and a grammar able to parse it.
 
-To keep everything working, do not remove `<!-- ... -->` sections. 
-<!-- Plugin description end -->
+## Features
+ ### Custom COBOL Language
+The plugin introduces a small, simplified COBOL language that can parse a minimal subset of COBOL syntax.
+This includes:
+-COBOL divisions
+-Paragraphs
+-PERFORM statements
+-DISPLAY statements
+-Line numbers (which are treated as part of the code)
+  ### COBOL File Type
+The plugin registers .cobol as the default extension for COBOL files, with its own icon and language settings.
+ ### Lexer
+A custom lexer created with Grammar-Kit tokenizes keywords, identifiers, numbers, strings, operators, and punctuation following the simplified grammar.
+ ### Parser & PSI
+A parser generated from the provided COBOL grammar builds a PSI tree for COBOL files.
+This makes it possible to navigate COBOL code, read PSI elements, and later extend the plugin with more features such as inspections or code folding.
+ ### Syntax Highlighting
+The plugin provides simple, clear syntax highlighting for:
+-Keywords (e.g., IDENTIFICATION, DIVISION, DISPLAY, PERFORM)
+-Paragraph names
+-Numbers and line numbers
+-Strings
+-Operators and punctuation
 
-## Installation
-
-- Using the IDE built-in plugin system:
-
-  <kbd>Settings/Preferences</kbd> > <kbd>Plugins</kbd> > <kbd>Marketplace</kbd> > <kbd>Search for "Multi-language_static_analysis_plugin"</kbd> >
-  <kbd>Install</kbd>
-
-- Using JetBrains Marketplace:
-
-  Go to [JetBrains Marketplace](https://plugins.jetbrains.com/plugin/MARKETPLACE_ID) and install it by clicking the <kbd>Install to ...</kbd> button in case your IDE is running.
-
-  You can also download the [latest release](https://plugins.jetbrains.com/plugin/MARKETPLACE_ID/versions) from JetBrains Marketplace and install it manually using
-  <kbd>Settings/Preferences</kbd> > <kbd>Plugins</kbd> > <kbd>⚙️</kbd> > <kbd>Install plugin from disk...</kbd>
-
-- Manually:
-
-  Download the [latest release](https://github.com/BiancaVulpescu/Multi-language_static_analysis_plugin/releases/latest) and install it manually using
-  <kbd>Settings/Preferences</kbd> > <kbd>Plugins</kbd> > <kbd>⚙️</kbd> > <kbd>Install plugin from disk...</kbd>
-
-
----
-Plugin based on the [IntelliJ Platform Plugin Template][template].
-
-[template]: https://github.com/JetBrains/intellij-platform-plugin-template
-[docs:plugin-description]: https://plugins.jetbrains.com/docs/intellij/plugin-user-experience.html#plugin-description-and-presentation
+## Example COBOL Program Supported by the Parser
+01 IDENTIFICATION DIVISION.
+02 PROGRAM-ID. HELLO.
+03 DATA DIVISION.
+04 WORKING-STORAGE SECTION.
+05 01 WS-A PIC 9(2) VALUE 0.
+06 PROCEDURE DIVISION.
+07 A-PARA.
+08 PERFORM B-PARA VARYING WS-A FROM 2 BY 2 UNTIL WS-A=12.
+09 STOP RUN.
+10 B-PARA.
+11 DISPLAY 'B-PARA ' WS-A.
+12 DISPLAY 'B-PARA'.
