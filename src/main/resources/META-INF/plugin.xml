@@ -32,6 +32,10 @@
                 implementationClass="org.intellij.sdk.cobol.CobolFileType"
                 extensions="cobol"
         />
+        <lang.syntaxHighlighterFactory
+                language="Cobol"
+                implementationClass="org.intellij.sdk.cobol.CobolSyntaxHighlighterFactory"/>
+
         <toolWindow factoryClass="com.github.biancavulpescu.multilanguagestaticanalysisplugin.toolWindow.MyToolWindowFactory" id="MyToolWindow"/>
         <postStartupActivity implementation="com.github.biancavulpescu.multilanguagestaticanalysisplugin.startup.MyProjectActivity" />
     </extensions>
