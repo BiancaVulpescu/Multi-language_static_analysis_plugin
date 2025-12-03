@@ -23,7 +23,8 @@ WHITE_SPACE = [ \t\f]+
 DIGIT = [0-9]
 NUMBER = {DIGIT}+
 LINE_NUMBER = {DIGIT}{DIGIT}
-LEVEL_NUMBER = ([0]?[1-9]|[1-4][0-9]|66|77|88)
+
+LEVEL_NUMBER = ("01"|"02"|"03"|"04"|"05"|"06"|"07"|"08"|"09"|[1-4][0-9]|66|77|88)
 IDENTIFIER = [A-Za-z][A-Za-z0-9\-]*
 SINGLE_QUOTE = '\''
 STRING = {SINGLE_QUOTE}([^\'\n\r]|{SINGLE_QUOTE}{SINGLE_QUOTE})*{SINGLE_QUOTE}
@@ -35,9 +36,8 @@ PIC_SPECIAL = CR|DB
 PICTURE_CHAR = {PIC_DIGIT}|{PIC_LETTER}|{PIC_SYMBOL}|{PIC_SPECIAL}
 REPEAT = "\("{NUMBER}"\)"
 PUNCT = [\/,.;]
-// Picture string must have either: repetition "(n)", punctuation, or 2+ chars
+// Picture string: must have NON-DIGIT char, or repetition, or 2+ chars
 PICTURE_STRING = ({PIC_LETTER}|{PIC_SYMBOL}|{PIC_SPECIAL}){PICTURE_CHAR}*({REPEAT})?({PUNCT}{PICTURE_CHAR}+({REPEAT})?)* | {PIC_DIGIT}+{REPEAT}({PICTURE_CHAR}*({REPEAT})?)*({PUNCT}{PICTURE_CHAR}+({REPEAT})?)* | {PIC_DIGIT}{PIC_DIGIT}+({REPEAT})?({PUNCT}{PICTURE_CHAR}+({REPEAT})?)*
-//PICTURE_STRING = ({PICTURE_CHAR}+{REPEAT}?)+({PUNCT}({PICTURE_CHAR}+{REPEAT}?)+)*
 
 NUMERIC_LITERAL = [\+\-]?([0-9]*\.[0-9]+|[0-9]+)
 %%
